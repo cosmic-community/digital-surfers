@@ -1,5 +1,5 @@
 import { createBucketClient } from '@cosmicjs/sdk'
-import type { Service, Project, TeamMember, Testimonial } from '@/types'
+import type { Service, Project, TeamMember, Testimonial, BlogPost } from '@/types'
 
 export const cosmic = createBucketClient({
   bucketSlug: process.env.COSMIC_BUCKET_SLUG as string,
@@ -98,5 +98,31 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   } catch (error) {
     if (hasStatus(error) && error.status === 404) return []
     throw new Error('Failed to fetch testimonials')
+  }
+}
+
+export async function getBlogPosts(): Promise<BlogPost[]> {
+  try {
+    const response = await cosmic.objects
+      .find({ type: 'blog-posts' })
+      .props(['id', 'title', 'slug', 'metadata', 'created_at'])
+      .depth(1)
+      .sort('-created_at')
+    return response.objects as BlogPost[]
+  } catch (error) {
+    if (hasStatus(error) && error.status === 404) return []
+    throw new Error('Failed to fetch blog posts')
+  }
+}
+
+export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+  try {
+    const response = await cosmic.objects
+      .findOne({ type: 'blog-posts', slug })
+      .depth(1)
+    return response.object as BlogPost
+  } catch (error) {
+    if (hasStatus(error) && error.status === 404) return null
+    throw new Error('Failed to fetch blog post')
   }
 }

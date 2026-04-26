@@ -75,6 +75,25 @@ export interface Testimonial extends CosmicObject {
   };
 }
 
+export interface BlogPost extends CosmicObject {
+  type: 'blog-posts';
+  metadata: {
+    excerpt?: string;
+    content?: string;
+    featured_image?: {
+      url: string;
+      imgix_url: string;
+    };
+    author?: TeamMember;
+    category?: string;
+    tags?: string;
+    read_time?: string;
+    meta_title?: string;
+    meta_description?: string;
+    social_teaser?: string;
+  };
+}
+
 export interface CosmicResponse<T> {
   objects: T[];
   total: number;
