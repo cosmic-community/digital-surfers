@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import ReactMarkdown from 'react-markdown'
 import { getBlogPost, getBlogPosts, getMetafieldValue } from '@/lib/cosmic'
 import CTASection from '@/components/CTASection'
 
@@ -20,6 +19,35 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export async function generateStaticParams() {
   const posts = await getBlogPosts()
   return posts.map((p) => ({ slug: p.slug }))
+}
+
+/** Very simple markdown-to-HTML: handles headings, bold, italic, links, lists, code, paragraphs */
+function simpleMarkdownToHtml(md: string): string {
+  return md
+    // headings
+    .replace(/^###### (.+)$/gm, '<h6 class="text-base font-bold mt-6 mb-2">$1</h6>')
+    .replace(/^##### (.+)$/gm, '<h5 class="text-lg font-bold mt-6 mb-2">$1</h5>')
+    .replace(/^#### (.+)$/gm, '<h4 class="text-xl font-bold mt-6 mb-2">$1</h4>')
+    .replace(/^### (.+)$/gm, '<h3 class="text-2xl font-bold mt-8 mb-3">$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2 class="text-3xl font-bold mt-10 mb-4">$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1 class="text-4xl font-bold mt-10 mb-4">$1</h1>')
+    // bold & italic
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // inline code
+    .replace(/`([^`]+)`/g, '<code class="bg-gray-100 text-primary-700 px-1 rounded text-sm">$1</code>')
+    // links
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-primary-600 hover:underline" target="_blank" rel="noopener noreferrer">$1</a>')
+    // unordered lists
+    .replace(/^[-*] (.+)$/gm, '<li class="ml-4 list-disc">$1</li>')
+    // ordered lists
+    .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal">$1</li>')
+    // blockquote
+    .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-primary-300 pl-4 italic text-gray-600 my-4">$1</blockquote>')
+    // paragraphs (lines not already wrapped)
+    .replace(/^(?!<[a-z]).+$/gm, (line) => line.trim() ? `<p class="mb-4 leading-relaxed">${line}</p>` : '')
+    // blank lines
+    .replace(/\n{2,}/g, '\n')
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -113,9 +141,10 @@ export default async function BlogPostPage({ params }: Props) {
       {content && (
         <section className="py-12">
           <div className="container-custom max-w-3xl">
-            <div className="prose prose-lg prose-gray max-w-none prose-headings:font-bold prose-a:text-primary-600 hover:prose-a:text-primary-800">
-              <ReactMarkdown>{content}</ReactMarkdown>
-            </div>
+            <div
+              className="text-gray-700 text-lg"
+              dangerouslySetInnerHTML={{ __html: simpleMarkdownToHtml(content) }}
+            />
           </div>
         </section>
       )}
