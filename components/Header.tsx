@@ -13,6 +13,7 @@ export default function Header() {
             <Link href="/" className="text-sm font-medium text-gray-700 hover:text-primary-600 transition">Home</Link>
             <Link href="/services" className="text-sm font-medium text-gray-700 hover:text-primary-600 transition">Services</Link>
             <Link href="/projects" className="text-sm font-medium text-gray-700 hover:text-primary-600 transition">Work</Link>
+            <Link href="/blog" className="text-sm font-medium text-gray-700 hover:text-primary-600 transition">Blog</Link>
             <Link href="/team" className="text-sm font-medium text-gray-700 hover:text-primary-600 transition">Team</Link>
             <Link href="/testimonials" className="text-sm font-medium text-gray-700 hover:text-primary-600 transition">Reviews</Link>
           </nav>
